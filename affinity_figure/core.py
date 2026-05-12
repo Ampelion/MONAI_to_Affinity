@@ -1,4 +1,5 @@
 import os
+import shutil
 import customtkinter as ctk
 from datetime import datetime
 from pathlib import Path
@@ -13,6 +14,9 @@ SUPPORTED_EXTENSIONS = {".nii.gz", ".nii", ".tiff", ".tif", ".png", ".jpg", ".jp
 FIGURES_PREFIX = "figures_"
 FONT    = ("Segoe UI", 12)
 FONT_SM = ("Segoe UI", 10)
+
+# Template lives at repo root, one level up from this package
+TEMPLATE_PATH = Path(__file__).parent.parent / "Journal_3-panel.af"
 
 
 def _get_suffix(path):
@@ -160,6 +164,16 @@ def build_figure(output_dir, open_affinity=True):
             print("Opening in Affinity...")
             for tiff in paths:
                 open_in_affinity(tiff)
+            # Also open a per-figure copy of the template so the user
+            # can edit and save without modifying the master template.
+            if TEMPLATE_PATH.exists():
+                working_template = figure_dir / f"{name}_figure{TEMPLATE_PATH.suffix}"
+                if not working_template.exists():
+                    shutil.copy(TEMPLATE_PATH, working_template)
+                print(f"Opening template: {working_template.name}")
+                open_in_affinity(working_template)
+            else:
+                print(f"Warning: template not found at {TEMPLATE_PATH}")
 
     show_contact_sheet(tiff_groups, on_select)
 
